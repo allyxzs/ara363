@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360">
+  <rect width="360" height="360" rx="18" fill="#e8dcc0"/>
+  <path d="M36 96 L36 62 Q36 50 50 50 L168 50 Q180 50 186 62 L194 84 L324 84 Q336 84 336 96 L336 310 Q336 322 324 322 L48 322 Q36 322 36 310 Z" fill="#dcc79b" stroke="#8a6d3b" stroke-width="3"/>
+  <rect x="52" y="104" width="256" height="200" fill="#f3ead2" stroke="#b39b63" stroke-width="2"/>
+  <line x1="72" y1="140" x2="288" y2="140" stroke="#b39b63" stroke-width="1" stroke-dasharray="2 4"/>
+  <line x1="72" y1="168" x2="288" y2="168" stroke="#b39b63" stroke-width="1" stroke-dasharray="2 4"/>
+  <path d="M72 272 Q140 272 168 196 Q186 148 214 168 Q252 196 288 272" fill="none" stroke="#27436e" stroke-width="5"/>
+  <path d="M72 272 Q150 250 180 224 Q210 250 288 272" fill="none" stroke="#8a6d3b" stroke-width="3" stroke-dasharray="7 6"/>
+  <line x1="72" y1="272" x2="288" y2="272" stroke="#5b4322" stroke-width="3"/>
+  <path d="M292 40 L292 116 Q292 132 306 132 Q320 132 320 116 L320 56 Q320 44 310 44 Q300 44 300 56 L300 110" fill="none" stroke="#6e6e6e" stroke-width="5"/>
+  <g transform="rotate(-9 248 300)">
+    <rect x="176" y="282" width="146" height="38" fill="none" stroke="#27436e" stroke-width="3"/>
+    <text x="249" y="308" fill="#27436e" font-family="Courier New, monospace" font-size="18" font-weight="bold" text-anchor="middle">ARQUIVADO</text>
+  </g>
+  <text x="62" y="76" fill="#5b4322" font-family="Courier New, monospace" font-size="16" font-weight="bold">BAYES</text>
+  <text x="104" y="348" fill="#27436e" font-family="Georgia, serif" font-size="30" font-weight="bold" text-anchor="middle">ARA 363</text>
+</svg>
