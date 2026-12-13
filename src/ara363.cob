@@ -348,3 +348,353 @@
                COMPUTE CF-AA = CF-M * (BC-B - CF-M) * BC-X
                    / ((CF-QAM + CF-M2) * (BC-A + CF-M2))
                PERFORM CF-PASSO
+               COMPUTE CF-AA = -(BC-A + CF-M) * (CF-QAB + CF-M)
+                   * BC-X / ((BC-A + CF-M2) * (CF-QAP + CF-M2))
+               PERFORM CF-PASSO
+               IF CF-DEL > 0.999999999999
+                   AND CF-DEL < 1.000000000001
+                   EXIT PERFORM
+               END-IF
+           END-PERFORM
+           MOVE CF-H TO BC-Y
+           .
+       CF-PASSO.
+           COMPUTE CF-D = 1 + CF-AA * CF-D
+           IF CF-D > -1.0E-300 AND CF-D < 1.0E-300
+               MOVE 1.0E-300 TO CF-D
+           END-IF
+           COMPUTE CF-C = 1 + CF-AA / CF-C
+           IF CF-C > -1.0E-300 AND CF-C < 1.0E-300
+               MOVE 1.0E-300 TO CF-C
+           END-IF
+           COMPUTE CF-D = 1 / CF-D
+           COMPUTE CF-DEL = CF-D * CF-C
+           COMPUTE CF-H = CF-H * CF-DEL
+           .
+
+*>    beta incompleta regularizada I_x(a,b), BI-* -> BI-Y
+       BETA-INC.
+           IF BI-X <= 0
+               MOVE 0 TO BI-Y
+           ELSE
+               IF BI-X >= 1
+                   MOVE 1 TO BI-Y
+               ELSE
+                   PERFORM LOG-BETA-CACHE
+                   COMPUTE BT-FRONT = FUNCTION EXP(CACHE-LB
+                       + BI-A * FUNCTION LOG(BI-X)
+                       + BI-B * FUNCTION LOG(1 - BI-X))
+                   IF BI-X < (BI-A + 1) / (BI-A + BI-B + 2)
+                       MOVE BI-A TO BC-A
+                       MOVE BI-B TO BC-B
+                       MOVE BI-X TO BC-X
+                       PERFORM BETA-CF
+                       COMPUTE BI-Y = BT-FRONT * BC-Y / BI-A
+                   ELSE
+                       MOVE BI-B TO BC-A
+                       MOVE BI-A TO BC-B
+                       COMPUTE BC-X = 1 - BI-X
+                       PERFORM BETA-CF
+                       COMPUTE BI-Y = 1 - BT-FRONT * BC-Y / BI-B
+                   END-IF
+               END-IF
+           END-IF
+           .
+
+*>    gama incompleta regularizada P(a,x), GI-* -> GI-Y
+       GAMA-INC.
+           IF GI-X <= 0
+               MOVE 0 TO GI-Y
+           ELSE
+               IF GI-A = CACHE-GA
+                   MOVE CACHE-LG TO TMP1
+               ELSE
+                   MOVE GI-A TO LG-X
+                   PERFORM LOG-GAMA
+                   MOVE LG-Y TO TMP1
+                   MOVE GI-A TO CACHE-GA
+                   MOVE LG-Y TO CACHE-LG
+               END-IF
+               IF GI-X < GI-A + 1
+*>                serie
+                   MOVE GI-A TO GI-AP
+                   COMPUTE GI-SOMA = 1 / GI-A
+                   MOVE GI-SOMA TO GI-DEL
+                   PERFORM VARYING GI-I FROM 1 BY 1 UNTIL GI-I > 500
+                       COMPUTE GI-AP = GI-AP + 1
+                       COMPUTE GI-DEL = GI-DEL * GI-X / GI-AP
+                       COMPUTE GI-SOMA = GI-SOMA + GI-DEL
+                       IF GI-DEL < GI-SOMA * 1.0E-15
+                           EXIT PERFORM
+                       END-IF
+                   END-PERFORM
+                   COMPUTE GI-Y = GI-SOMA
+                       * FUNCTION EXP(-GI-X + GI-A
+                           * FUNCTION LOG(GI-X) - TMP1)
+               ELSE
+*>                fracao continua para Q, P = 1 - Q
+                   COMPUTE GI-B = GI-X + 1 - GI-A
+                   MOVE 1.0E300 TO GI-C
+                   COMPUTE GI-D = 1 / GI-B
+                   MOVE GI-D TO GI-H
+                   PERFORM VARYING GI-I FROM 1 BY 1 UNTIL GI-I > 500
+                       COMPUTE GI-AN = -GI-I * (GI-I - GI-A)
+                       COMPUTE GI-B = GI-B + 2
+                       COMPUTE GI-D = GI-AN * GI-D + GI-B
+                       IF GI-D > -1.0E-300 AND GI-D < 1.0E-300
+                           MOVE 1.0E-300 TO GI-D
+                       END-IF
+                       COMPUTE GI-C = GI-B + GI-AN / GI-C
+                       IF GI-C > -1.0E-300 AND GI-C < 1.0E-300
+                           MOVE 1.0E-300 TO GI-C
+                       END-IF
+                       COMPUTE GI-D = 1 / GI-D
+                       COMPUTE GI-DEL = GI-D * GI-C
+                       COMPUTE GI-H = GI-H * GI-DEL
+                       IF GI-DEL > 0.999999999999999
+                           AND GI-DEL < 1.000000000000001
+                           EXIT PERFORM
+                       END-IF
+                   END-PERFORM
+                   COMPUTE GI-Y = 1 - FUNCTION EXP(-GI-X + GI-A
+                       * FUNCTION LOG(GI-X) - TMP1) * GI-H
+               END-IF
+           END-IF
+           .
+
+*>    pdf Beta(a,b) em x, BP-* -> BP-Y
+       BETA-PDF.
+           IF BP-X <= 0 OR BP-X >= 1
+               MOVE 0 TO BP-Y
+           ELSE
+               MOVE BP-A TO BI-A
+               MOVE BP-B TO BI-B
+               PERFORM LOG-BETA-CACHE
+               COMPUTE BP-Y = FUNCTION EXP((BP-A - 1)
+                   * FUNCTION LOG(BP-X) + (BP-B - 1)
+                   * FUNCTION LOG(1 - BP-X) + CACHE-LB)
+           END-IF
+           .
+
+*>    quantil da Beta(a,b) por bissecao na CDF, BQ-* -> BQ-Y
+       BETA-QUANTIL.
+           MOVE 0 TO BIS-LO
+           MOVE 1 TO BIS-HI
+           PERFORM VARYING BIS-I FROM 1 BY 1 UNTIL BIS-I > 45
+               COMPUTE BIS-MID = (BIS-LO + BIS-HI) / 2
+               MOVE BQ-A TO BI-A
+               MOVE BQ-B TO BI-B
+               MOVE BIS-MID TO BI-X
+               PERFORM BETA-INC
+               IF BI-Y < BQ-Q
+                   MOVE BIS-MID TO BIS-LO
+               ELSE
+                   MOVE BIS-MID TO BIS-HI
+               END-IF
+           END-PERFORM
+           COMPUTE BQ-Y = (BIS-LO + BIS-HI) / 2
+           .
+
+*>    CDF normal padrao via gama incompleta, NC-Z -> NC-Y
+       NORMAL-CDF.
+           MOVE 0.5 TO GI-A
+           COMPUTE GI-X = NC-Z * NC-Z / 2
+           PERFORM GAMA-INC
+           IF NC-Z >= 0
+               COMPUTE NC-Y = 0.5 * (1 + GI-Y)
+           ELSE
+               COMPUTE NC-Y = 0.5 * (1 - GI-Y)
+           END-IF
+           .
+
+*>    quantil normal por bissecao, NQ-Q -> NQ-Y
+       NORMAL-QUANTIL.
+           MOVE -10 TO BIS-LO
+           MOVE 10 TO BIS-HI
+           PERFORM VARYING BIS-I FROM 1 BY 1 UNTIL BIS-I > 45
+               COMPUTE BIS-MID = (BIS-LO + BIS-HI) / 2
+               MOVE BIS-MID TO NC-Z
+               PERFORM NORMAL-CDF
+               IF NC-Y < NQ-Q
+                   MOVE BIS-MID TO BIS-LO
+               ELSE
+                   MOVE BIS-MID TO BIS-HI
+               END-IF
+           END-PERFORM
+           COMPUTE NQ-Y = (BIS-LO + BIS-HI) / 2
+           .
+
+*>    LCG de Lehmer (mod 2^31-1, mult 48271) -> LCG-U em (0,1)
+       LCG-PROXIMO.
+           COMPUTE LCG-S = FUNCTION MOD(LCG-S * 48271, 2147483647)
+           COMPUTE LCG-U = LCG-S / 2147483647
+           .
+
+*>    MCMC Metropolis-Hastings p/ posterior Beta(MC-A,MC-B)
+*>    6000 iteracoes, burn-in 1000, proposta N(atual, 0.08)
+       MCMC-RODAR.
+           MOVE 363363 TO LCG-S
+           COMPUTE MC-TETA = MC-A / (MC-A + MC-B)
+           PERFORM MC-LOGPOST-ATUAL
+           MOVE 0 TO MC-SOMA MC-SOMA2 MC-ACEITOS MC-N
+           PERFORM VARYING MC-I FROM 1 BY 1 UNTIL MC-I > 6000
+               PERFORM LCG-PROXIMO
+               MOVE LCG-U TO MC-U1
+               PERFORM LCG-PROXIMO
+               MOVE LCG-U TO MC-U2
+               COMPUTE MC-Z = FUNCTION SQRT(-2
+                   * FUNCTION LOG(MC-U1))
+                   * FUNCTION COS(6.283185307179586 * MC-U2)
+               COMPUTE MC-PROP = MC-TETA + 0.08 * MC-Z
+               IF MC-PROP > 0 AND MC-PROP < 1
+                   COMPUTE MC-LOGPROP = (MC-A - 1)
+                       * FUNCTION LOG(MC-PROP) + (MC-B - 1)
+                       * FUNCTION LOG(1 - MC-PROP)
+                   PERFORM LCG-PROXIMO
+                   IF FUNCTION LOG(LCG-U)
+                       < MC-LOGPROP - MC-LOGATUAL
+                       MOVE MC-PROP TO MC-TETA
+                       MOVE MC-LOGPROP TO MC-LOGATUAL
+                       ADD 1 TO MC-ACEITOS
+                   END-IF
+               END-IF
+               IF MC-I > 1000
+                   ADD 1 TO MC-N
+                   COMPUTE MC-SOMA = MC-SOMA + MC-TETA
+                   COMPUTE MC-SOMA2 = MC-SOMA2 + MC-TETA * MC-TETA
+               END-IF
+           END-PERFORM
+           COMPUTE MC-MEDIA = MC-SOMA / MC-N
+           COMPUTE MC-DP = FUNCTION SQRT(MC-SOMA2 / MC-N
+               - MC-MEDIA * MC-MEDIA)
+           COMPUTE MC-TAXA = MC-ACEITOS / 6000
+           .
+       MC-LOGPOST-ATUAL.
+           COMPUTE MC-LOGATUAL = (MC-A - 1)
+               * FUNCTION LOG(MC-TETA) + (MC-B - 1)
+               * FUNCTION LOG(1 - MC-TETA)
+           .
+
+*>    ===== calculos de dominio (P1..P5 -> R-*) =====
+*>    medico: P1 sensibilidade, P2 especificidade, P3 prevalencia
+*>    R-EXTRA1 = VPP, R-EXTRA2 = VPN
+       CALC-MEDICO.
+           COMPUTE TMP1 = P1 * P3
+           COMPUTE TMP2 = TMP1 + (1 - P2) * (1 - P3)
+           IF TMP2 > 0
+               COMPUTE R-EXTRA1 = TMP1 / TMP2
+           ELSE
+               MOVE 0 TO R-EXTRA1
+           END-IF
+           COMPUTE TMP3 = P2 * (1 - P3)
+           COMPUTE TMP4 = TMP3 + (1 - P1) * P3
+           IF TMP4 > 0
+               COMPUTE R-EXTRA2 = TMP3 / TMP4
+           ELSE
+               MOVE 0 TO R-EXTRA2
+           END-IF
+           .
+
+*>    beta-binomial: P1 a, P2 b, P3 sucessos, P4 falhas
+*>    posterior Beta(a+s, b+f) em R-EXTRA3/R-EXTRA4
+       CALC-BETA.
+           COMPUTE R-EXTRA3 = P1 + P3
+           COMPUTE R-EXTRA4 = P2 + P4
+           COMPUTE R-MEDIA = R-EXTRA3 / (R-EXTRA3 + R-EXTRA4)
+           IF R-EXTRA3 > 1 AND R-EXTRA4 > 1
+               COMPUTE R-MODA = (R-EXTRA3 - 1)
+                   / (R-EXTRA3 + R-EXTRA4 - 2)
+           ELSE
+               MOVE R-MEDIA TO R-MODA
+           END-IF
+           COMPUTE R-VAR = R-EXTRA3 * R-EXTRA4
+               / ((R-EXTRA3 + R-EXTRA4) ** 2
+                   * (R-EXTRA3 + R-EXTRA4 + 1))
+           COMPUTE R-DP = FUNCTION SQRT(R-VAR)
+           MOVE R-EXTRA3 TO BQ-A
+           MOVE R-EXTRA4 TO BQ-B
+           MOVE 0.025 TO BQ-Q
+           PERFORM BETA-QUANTIL
+           MOVE BQ-Y TO R-Q025
+           MOVE 0.975 TO BQ-Q
+           PERFORM BETA-QUANTIL
+           MOVE BQ-Y TO R-Q975
+           .
+
+*>    normal-normal: P1 mu0, P2 tau, P3 sigma, P4 n, P5 xbar
+       CALC-NORMAL.
+           COMPUTE TMP1 = 1 / (P2 * P2) + P4 / (P3 * P3)
+           COMPUTE R-VAR = 1 / TMP1
+           COMPUTE R-MEDIA = R-VAR * (P1 / (P2 * P2)
+               + P4 * P5 / (P3 * P3))
+           COMPUTE R-DP = FUNCTION SQRT(R-VAR)
+           MOVE 0.975 TO NQ-Q
+           PERFORM NORMAL-QUANTIL
+           COMPUTE R-Q025 = R-MEDIA - NQ-Y * R-DP
+           COMPUTE R-Q975 = R-MEDIA + NQ-Y * R-DP
+           COMPUTE R-EXTRA1 = FUNCTION SQRT(R-VAR + P3 * P3)
+           .
+
+*>    gama-poisson: P1 alfa, P2 beta(taxa), P3 soma, P4 periodos
+*>    posterior Gama(alfa+soma, beta+periodos)
+       CALC-GAMA.
+           COMPUTE R-EXTRA3 = P1 + P3
+           COMPUTE R-EXTRA4 = P2 + P4
+           COMPUTE R-MEDIA = R-EXTRA3 / R-EXTRA4
+           IF R-EXTRA3 > 1
+               COMPUTE R-MODA = (R-EXTRA3 - 1) / R-EXTRA4
+           ELSE
+               MOVE 0 TO R-MODA
+           END-IF
+           COMPUTE R-VAR = R-EXTRA3 / (R-EXTRA4 * R-EXTRA4)
+           COMPUTE R-DP = FUNCTION SQRT(R-VAR)
+*>        preditiva binomial negativa P(Y=0) e P(Y=1)
+           COMPUTE TMP1 = R-EXTRA4 / (R-EXTRA4 + 1)
+           COMPUTE R-EXTRA1 = TMP1 ** R-EXTRA3
+           COMPUTE R-EXTRA2 = R-EXTRA3 * R-EXTRA1
+               * (1 - TMP1)
+           .
+
+*>    fator de Bayes: P1 caras, P2 coroas
+*>    H0 moeda justa; H1 vies ~ Uniforme(0,1)
+*>    R-EXTRA1 = BF10, R-EXTRA2 = P(H1|dados) c/ prior 1/2
+       CALC-FATOR.
+           COMPUTE TMP1 = P1 + 1
+           MOVE TMP1 TO LG-X
+           PERFORM LOG-GAMA
+           MOVE LG-Y TO TMP3
+           COMPUTE TMP1 = P2 + 1
+           MOVE TMP1 TO LG-X
+           PERFORM LOG-GAMA
+           MOVE LG-Y TO TMP4
+           COMPUTE TMP1 = P1 + P2 + 2
+           MOVE TMP1 TO LG-X
+           PERFORM LOG-GAMA
+           COMPUTE R-EXTRA1 = FUNCTION EXP(TMP3 + TMP4 - LG-Y)
+               / (0.5 ** (P1 + P2))
+           COMPUTE R-EXTRA2 = R-EXTRA1 / (1 + R-EXTRA1)
+           .
+
+*>    ===== comandos CLI =====
+       CMD-MEDICO.
+           MOVE 1 TO WS-IDX
+           MOVE 0.99 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P1
+           MOVE 2 TO WS-IDX
+           MOVE 0.95 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P2
+           MOVE 3 TO WS-IDX
+           MOVE 0.01 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P3
+           PERFORM CALC-MEDICO
+           MOVE P1 TO F-VAL
+           PERFORM FMT4
+           MOVE F-OUT TO S1
+           MOVE P2 TO F-VAL
+           PERFORM FMT4
+           MOVE F-OUT TO S2
+           MOVE P3 TO F-VAL
+           PERFORM FMT4
