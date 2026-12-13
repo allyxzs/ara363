@@ -698,3 +698,353 @@
            MOVE F-OUT TO S2
            MOVE P3 TO F-VAL
            PERFORM FMT4
+           MOVE F-OUT TO S3
+           MOVE R-EXTRA1 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S4
+           MOVE R-EXTRA2 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S5
+           DISPLAY "Teste médico (sensibilidade "
+               FUNCTION TRIM(S1) ", especificidade "
+               FUNCTION TRIM(S2) ", prevalência "
+               FUNCTION TRIM(S3) "):"
+           DISPLAY "  P(doente | positivo) = VPP = "
+               FUNCTION TRIM(S4)
+           DISPLAY "  P(saudável | negativo) = VPN = "
+               FUNCTION TRIM(S5)
+           .
+
+       CMD-BETA.
+           MOVE 1 TO WS-IDX
+           MOVE 2 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P1
+           MOVE 2 TO WS-IDX
+           MOVE 2 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P2
+           MOVE 3 TO WS-IDX
+           MOVE 7 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P3
+           MOVE 4 TO WS-IDX
+           MOVE 3 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P4
+           PERFORM CALC-BETA
+           MOVE R-EXTRA3 TO F-VAL
+           PERFORM FMT2
+           MOVE F-OUT TO S1
+           MOVE R-EXTRA4 TO F-VAL
+           PERFORM FMT2
+           MOVE F-OUT TO S2
+           MOVE R-MEDIA TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S3
+           MOVE R-MODA TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S4
+           MOVE R-Q025 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S5
+           MOVE R-Q975 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S6
+           DISPLAY "Beta-Binomial: posterior Beta("
+               FUNCTION TRIM(S1) ", " FUNCTION TRIM(S2) ")"
+           DISPLAY "  média = " FUNCTION TRIM(S3)
+               "  moda = " FUNCTION TRIM(S4)
+           DISPLAY "  IC 95% = [" FUNCTION TRIM(S5) ", "
+               FUNCTION TRIM(S6) "]"
+           DISPLAY "  preditiva P(próximo sucesso) = média"
+           .
+
+       CMD-NORMAL.
+           MOVE 1 TO WS-IDX
+           MOVE 170 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P1
+           MOVE 2 TO WS-IDX
+           MOVE 10 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P2
+           MOVE 3 TO WS-IDX
+           MOVE 5 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P3
+           MOVE 4 TO WS-IDX
+           MOVE 25 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P4
+           MOVE 5 TO WS-IDX
+           MOVE 176 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P5
+           PERFORM CALC-NORMAL
+           MOVE R-MEDIA TO F-VAL
+           PERFORM FMT4
+           MOVE F-OUT TO S1
+           MOVE R-DP TO F-VAL
+           PERFORM FMT4
+           MOVE F-OUT TO S2
+           MOVE R-Q025 TO F-VAL
+           PERFORM FMT4
+           MOVE F-OUT TO S3
+           MOVE R-Q975 TO F-VAL
+           PERFORM FMT4
+           MOVE F-OUT TO S4
+           DISPLAY "Normal-Normal: posterior N("
+               FUNCTION TRIM(S1) ", " FUNCTION TRIM(S2) "²)"
+           DISPLAY "  IC 95% = [" FUNCTION TRIM(S3) ", "
+               FUNCTION TRIM(S4) "]"
+           .
+
+       CMD-GAMA.
+           MOVE 1 TO WS-IDX
+           MOVE 2 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P1
+           MOVE 2 TO WS-IDX
+           MOVE 1 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P2
+           MOVE 3 TO WS-IDX
+           MOVE 12 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P3
+           MOVE 4 TO WS-IDX
+           MOVE 3 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P4
+           PERFORM CALC-GAMA
+           MOVE R-EXTRA3 TO F-VAL
+           PERFORM FMT2
+           MOVE F-OUT TO S1
+           MOVE R-EXTRA4 TO F-VAL
+           PERFORM FMT2
+           MOVE F-OUT TO S2
+           MOVE R-MEDIA TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S3
+           MOVE R-MODA TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S4
+           MOVE R-EXTRA1 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S5
+           MOVE R-EXTRA2 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S6
+           DISPLAY "Gama-Poisson: posterior Gama("
+               FUNCTION TRIM(S1) ", taxa " FUNCTION TRIM(S2) ")"
+           DISPLAY "  média da taxa = " FUNCTION TRIM(S3)
+               "  moda = " FUNCTION TRIM(S4)
+           DISPLAY "  preditiva P(Y=0) = " FUNCTION TRIM(S5)
+               "  P(Y=1) = " FUNCTION TRIM(S6)
+           .
+
+       CMD-DIRICHLET.
+           DISPLAY "Dirichlet-Multinomial: prior (1,1,1), "
+               "contagens (10,5,5)"
+           DISPLAY "  posterior Dirichlet(11,6,6)"
+           COMPUTE F-VAL = 11 / 23
+           PERFORM FMT6
+           MOVE F-OUT TO S1
+           COMPUTE F-VAL = 6 / 23
+           PERFORM FMT6
+           MOVE F-OUT TO S2
+           DISPLAY "  preditiva = (" FUNCTION TRIM(S1) ", "
+               FUNCTION TRIM(S2) ", " FUNCTION TRIM(S2) ")"
+           DISPLAY "  (prior (1,1,1) = regra de Laplace)"
+           .
+
+       CMD-FATOR.
+           MOVE 1 TO WS-IDX
+           MOVE 7 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P1
+           MOVE 2 TO WS-IDX
+           MOVE 3 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P2
+           PERFORM CALC-FATOR
+           MOVE R-EXTRA1 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S1
+           MOVE R-EXTRA2 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S2
+           DISPLAY "Fator de Bayes (moeda justa vs viés uniforme):"
+           DISPLAY "  BF10 = " FUNCTION TRIM(S1)
+           DISPLAY "  P(viés | dados), prior 1/2 = "
+               FUNCTION TRIM(S2)
+           .
+
+       CMD-MONTY.
+           DISPLAY "Monty Hall bayesiano (3 portas, apresentador "
+               "abre uma vazia):"
+           COMPUTE F-VAL = 1 / 3
+           PERFORM FMT6
+           MOVE F-OUT TO S1
+           COMPUTE F-VAL = 2 / 3
+           PERFORM FMT6
+           MOVE F-OUT TO S2
+           DISPLAY "  P(carro na porta escolhida | abertura) = "
+               FUNCTION TRIM(S1)
+           DISPLAY "  P(carro na outra fechada | abertura) = "
+               FUNCTION TRIM(S2) "  (trocar vence)"
+           .
+
+       CMD-MCMC.
+           MOVE 9 TO MC-A
+           MOVE 5 TO MC-B
+           PERFORM MCMC-RODAR
+           MOVE MC-MEDIA TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S1
+           MOVE MC-DP TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S2
+           MOVE MC-TAXA TO F-VAL
+           PERFORM FMT4
+           MOVE F-OUT TO S3
+           DISPLAY "MCMC Metropolis-Hastings p/ Beta(9,5) "
+               "(6000 iterações, semente fixa):"
+           DISPLAY "  média amostral = " FUNCTION TRIM(S1)
+               "  (analítica 0.642857)"
+           DISPLAY "  desvio amostral = " FUNCTION TRIM(S2)
+               "  aceitação = " FUNCTION TRIM(S3)
+           .
+
+*>    ===== API JSON (despachante web chama) =====
+       API-BETA.
+           MOVE 1 TO WS-IDX
+           MOVE 2 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P1
+           MOVE 2 TO WS-IDX
+           MOVE 2 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P2
+           MOVE 3 TO WS-IDX
+           MOVE 7 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P3
+           MOVE 4 TO WS-IDX
+           MOVE 3 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P4
+           PERFORM CALC-BETA
+           MOVE R-EXTRA3 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S1
+           MOVE R-EXTRA4 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S2
+           MOVE R-MEDIA TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S3
+           MOVE R-MODA TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S4
+           MOVE R-Q025 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S5
+           MOVE R-Q975 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S6
+           STRING '{"posterior_a":' FUNCTION TRIM(S1)
+               ',"posterior_b":' FUNCTION TRIM(S2)
+               ',"media":' FUNCTION TRIM(S3)
+               ',"moda":' FUNCTION TRIM(S4)
+               ',"ic95_inferior":' FUNCTION TRIM(S5)
+               ',"ic95_superior":' FUNCTION TRIM(S6)
+               ',"preditiva_sucesso":' FUNCTION TRIM(S3) '}'
+               INTO WS-LINHA
+           DISPLAY FUNCTION TRIM(WS-LINHA)
+           .
+
+       API-MEDICO.
+           MOVE 1 TO WS-IDX
+           MOVE 0.99 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P1
+           MOVE 2 TO WS-IDX
+           MOVE 0.95 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P2
+           MOVE 3 TO WS-IDX
+           MOVE 0.01 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P3
+           PERFORM CALC-MEDICO
+           MOVE R-EXTRA1 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S1
+           MOVE R-EXTRA2 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S2
+           STRING '{"vpp":' FUNCTION TRIM(S1)
+               ',"vpn":' FUNCTION TRIM(S2) '}'
+               INTO WS-LINHA
+           DISPLAY FUNCTION TRIM(WS-LINHA)
+           .
+
+       API-FATOR.
+           MOVE 1 TO WS-IDX
+           MOVE 7 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P1
+           MOVE 2 TO WS-IDX
+           MOVE 3 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P2
+           PERFORM CALC-FATOR
+           MOVE R-EXTRA1 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S1
+           MOVE R-EXTRA2 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S2
+           STRING '{"bf10":' FUNCTION TRIM(S1)
+               ',"prob_vies":' FUNCTION TRIM(S2) '}'
+               INTO WS-LINHA
+           DISPLAY FUNCTION TRIM(WS-LINHA)
+           .
+
+       API-NORMAL.
+           MOVE 1 TO WS-IDX
+           MOVE 170 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P1
+           MOVE 2 TO WS-IDX
+           MOVE 10 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P2
+           MOVE 3 TO WS-IDX
+           MOVE 5 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P3
+           MOVE 4 TO WS-IDX
+           MOVE 25 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P4
+           MOVE 5 TO WS-IDX
+           MOVE 176 TO A-PADRAO
+           PERFORM LER-ARG-NUM
+           MOVE A-NUM TO P5
+           PERFORM CALC-NORMAL
+           MOVE R-MEDIA TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S1
+           MOVE R-DP TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S2
+           MOVE R-Q025 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S3
+           MOVE R-Q975 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S4
+           STRING '{"media_posterior":' FUNCTION TRIM(S1)
