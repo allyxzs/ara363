@@ -1,0 +1,49 @@
+#!/bin/sh
+# Lançador do ARA 363 — Estatística bayesiana em COBOL.
+# Acha o cobc (GnuCOBOL) em $COBC, ~/gnucobol ou PATH e compila
+# src/ara363.cob para build/ara363 na primeira execução (ou quando
+# o fonte muda). O COBOL não tem sockets: serve usa o despachante
+# Python em src/web.py, que só entrega respostas do núcleo COBOL.
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+export ARA363_HOME="$DIR"
+
+if [ "$1" = "serve" ]; then
+  shift
+  PORTA=3630
+  if [ "$1" = "--port" ] && [ -n "$2" ]; then PORTA="$2";
+  elif [ -n "$1" ]; then echo "Uso: ./bin/ara363 serve [--port 3630]" >&2; exit 1; fi
+  exec python3 "$DIR/src/web.py" "$PORTA"
+fi
+
+COBC_BIN=""
+# candidatos a home: $HOME e dois níveis acima do projeto
+for h in ${HOME:-} "$(CDPATH= cd -- "$DIR/../.." && pwd)"; do
+  if [ -z "$COBC_BIN" ] && [ -n "$h" ] && [ -x "$h/gnucobol/root/usr/bin/cobc" ]; then
+    COBC_BIN="$h/gnucobol/root/usr/bin/cobc"
+    LD_LIBRARY_PATH="$h/gnucobol/root/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    export LD_LIBRARY_PATH
+    COB_CONFIG_DIR="$h/gnucobol/root/etc/gnucobol"
+    COB_COPY_DIR="$h/gnucobol/root/usr/share/gnucobol/copy"
+    COB_CFLAGS="-I$h/gnucobol/root/usr/include -I$h/gnucobol/root/usr/include/x86_64-linux-gnu"
+    COB_LDFLAGS="-L$h/gnucobol/root/usr/lib/x86_64-linux-gnu"
+    export COB_CONFIG_DIR COB_COPY_DIR COB_CFLAGS COB_LDFLAGS
+  fi
+done
+if [ -n "${COBC:-}" ] && [ -x "$COBC" ]; then
+  COBC_BIN="$COBC"
+fi
+if [ -z "$COBC_BIN" ] && command -v cobc >/dev/null 2>&1; then
+  COBC_BIN=$(command -v cobc)
+fi
+if [ -z "$COBC_BIN" ]; then
+  echo "Erro: cobc (GnuCOBOL) não encontrado (procurei \$COBC, ~/gnucobol e PATH)." >&2
+  echo "Instale com: sudo apt-get install -y gnucobol" >&2
+  exit 1
+fi
+
+BIN="$DIR/build/ara363"
+if [ ! -x "$BIN" ] || [ "$DIR/src/ara363.cob" -nt "$BIN" ]; then
+  mkdir -p "$DIR/build"
+  "$COBC_BIN" -x -free -o "$BIN" "$DIR/src/ara363.cob" || exit 1
+fi
+exec "$BIN" "$@"
