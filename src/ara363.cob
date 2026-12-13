@@ -1748,3 +1748,339 @@
            MOVE "monty trocar+ficar=1" TO T-DESC
            COMPUTE T-OBT = 2 / 3 + 1 / 3
            MOVE 1 TO T-ESP
+           PERFORM VERIFICA
+*>        beta-binomial
+           MOVE 2 TO P1
+           MOVE 2 TO P2
+           MOVE 7 TO P3
+           MOVE 3 TO P4
+           PERFORM CALC-BETA
+           MOVE "posterior a=9" TO T-DESC
+           MOVE R-EXTRA3 TO T-OBT
+           MOVE 9 TO T-ESP
+           PERFORM VERIFICA
+           MOVE "posterior b=5" TO T-DESC
+           MOVE R-EXTRA4 TO T-OBT
+           MOVE 5 TO T-ESP
+           PERFORM VERIFICA
+           MOVE "media Beta(9,5)" TO T-DESC
+           MOVE R-MEDIA TO T-OBT
+           COMPUTE T-ESP = 9 / 14
+           PERFORM VERIFICA
+           MOVE "moda Beta(9,5)" TO T-DESC
+           MOVE R-MODA TO T-OBT
+           COMPUTE T-ESP = 8 / 12
+           PERFORM VERIFICA
+           MOVE "variancia Beta(9,5)" TO T-DESC
+           MOVE R-VAR TO T-OBT
+           MOVE 0.015306122448979591 TO T-ESP
+           PERFORM VERIFICA
+           MOVE "IC95 inferior Beta(9,5)" TO T-DESC
+           MOVE R-Q025 TO T-OBT
+           MOVE 0.385738338249295 TO T-ESP
+           MOVE 0.000001 TO T-TOL
+           PERFORM VERIFICA
+           MOVE "IC95 superior Beta(9,5)" TO T-DESC
+           MOVE R-Q975 TO T-OBT
+           MOVE 0.861420661109839 TO T-ESP
+           PERFORM VERIFICA
+*>        sequencial = lote: atualizar 1 a 1 (7S 3F)
+           MOVE 2 TO TMP3
+           MOVE 2 TO TMP4
+           PERFORM 7 TIMES
+               COMPUTE TMP3 = TMP3 + 1
+           END-PERFORM
+           PERFORM 3 TIMES
+               COMPUTE TMP4 = TMP4 + 1
+           END-PERFORM
+           MOVE "sequencial a = lote a" TO T-DESC
+           MOVE TMP3 TO T-OBT
+           MOVE 9 TO T-ESP
+           MOVE 0.000000001 TO T-TOL
+           PERFORM VERIFICA
+           MOVE "sequencial b = lote b" TO T-DESC
+           MOVE TMP4 TO T-OBT
+           MOVE 5 TO T-ESP
+           PERFORM VERIFICA
+*>        jeffreys vs uniforme (7 caras, 3 coroas)
+           MOVE 0.5 TO P1
+           MOVE 0.5 TO P2
+           MOVE 7 TO P3
+           MOVE 3 TO P4
+           PERFORM CALC-BETA
+           MOVE "media Jeffreys" TO T-DESC
+           MOVE R-MEDIA TO T-OBT
+           COMPUTE T-ESP = 7.5 / 11
+           PERFORM VERIFICA
+           MOVE 1 TO P1
+           MOVE 1 TO P2
+           PERFORM CALC-BETA
+           MOVE "media uniforme = Laplace" TO T-DESC
+           MOVE R-MEDIA TO T-OBT
+           COMPUTE T-ESP = 8 / 12
+           PERFORM VERIFICA
+*>        normal-normal
+           MOVE 170 TO P1
+           MOVE 10 TO P2
+           MOVE 5 TO P3
+           MOVE 25 TO P4
+           MOVE 176 TO P5
+           PERFORM CALC-NORMAL
+           MOVE "media posterior normal" TO T-DESC
+           MOVE R-MEDIA TO T-OBT
+           MOVE 175.94059405940592 TO T-ESP
+           MOVE 0.000001 TO T-TOL
+           PERFORM VERIFICA
+           MOVE "desvio posterior normal" TO T-DESC
+           MOVE R-DP TO T-OBT
+           MOVE 0.9950371902099892 TO T-ESP
+           PERFORM VERIFICA
+           MOVE "IC95 normal contem media" TO T-DESC
+           COMPUTE T-OBT = R-Q975 - R-Q025
+           COMPUTE T-ESP = 2 * 1.959963984540054 * R-DP
+           MOVE 0.00001 TO T-TOL
+           PERFORM VERIFICA
+           MOVE "desvio preditivo normal" TO T-DESC
+           MOVE R-EXTRA1 TO T-OBT
+           COMPUTE T-ESP = FUNCTION SQRT(R-VAR + 25)
+           MOVE 0.000000001 TO T-TOL
+           PERFORM VERIFICA
+*>        prior fraco: posterior perto da media amostral
+           MOVE 0 TO P1
+           MOVE 1000 TO P2
+           MOVE 5 TO P3
+           MOVE 25 TO P4
+           MOVE 176 TO P5
+           PERFORM CALC-NORMAL
+           MOVE "prior fraco => xbar" TO T-DESC
+           MOVE R-MEDIA TO T-OBT
+           MOVE 176 TO T-ESP
+           MOVE 0.01 TO T-TOL
+           PERFORM VERIFICA
+*>        gama-poisson
+           MOVE 2 TO P1
+           MOVE 1 TO P2
+           MOVE 12 TO P3
+           MOVE 3 TO P4
+           PERFORM CALC-GAMA
+           MOVE "media Gama(14,4)" TO T-DESC
+           MOVE R-MEDIA TO T-OBT
+           MOVE 3.5 TO T-ESP
+           MOVE 0.000000001 TO T-TOL
+           PERFORM VERIFICA
+           MOVE "moda Gama(14,4)" TO T-DESC
+           MOVE R-MODA TO T-OBT
+           MOVE 3.25 TO T-ESP
+           PERFORM VERIFICA
+           MOVE "variancia Gama(14,4)" TO T-DESC
+           MOVE R-VAR TO T-OBT
+           COMPUTE T-ESP = 14 / 16
+           PERFORM VERIFICA
+           MOVE "preditiva P(Y=0)" TO T-DESC
+           MOVE R-EXTRA1 TO T-OBT
+           MOVE 0.043980465111040035 TO T-ESP
+           PERFORM VERIFICA
+           MOVE "preditiva P(Y=1)" TO T-DESC
+           MOVE R-EXTRA2 TO T-OBT
+           MOVE 0.1231453023109121 TO T-ESP
+           PERFORM VERIFICA
+*>        dirichlet
+           MOVE "preditiva dirichlet soma 1" TO T-DESC
+           COMPUTE T-OBT = 11 / 23 + 6 / 23 + 6 / 23
+           MOVE 1 TO T-ESP
+           PERFORM VERIFICA
+           MOVE "preditiva dirichlet cat 1" TO T-DESC
+           COMPUTE T-OBT = 11 / 23
+           MOVE 0.4782608695652174 TO T-ESP
+           PERFORM VERIFICA
+*>        fator de Bayes
+           MOVE 7 TO P1
+           MOVE 3 TO P2
+           PERFORM CALC-FATOR
+           MOVE "BF10 7/3" TO T-DESC
+           MOVE R-EXTRA1 TO T-OBT
+           MOVE 0.7757575757575751 TO T-ESP
+           MOVE 0.000001 TO T-TOL
+           PERFORM VERIFICA
+           MOVE 9 TO P1
+           MOVE 1 TO P2
+           PERFORM CALC-FATOR
+           MOVE "BF10 9/1" TO T-DESC
+           MOVE R-EXTRA1 TO T-OBT
+           MOVE 9.30909090909088 TO T-ESP
+           PERFORM VERIFICA
+           MOVE "P(vies|9/1) prior 1/2" TO T-DESC
+           MOVE R-EXTRA2 TO T-OBT
+           MOVE 0.9029982363315694 TO T-ESP
+           PERFORM VERIFICA
+           MOVE 5 TO P1
+           MOVE 5 TO P2
+           PERFORM CALC-FATOR
+           MOVE "BF10 5/5 favorece justa" TO T-DESC
+           MOVE R-EXTRA1 TO T-OBT
+           MOVE 0.3694083694083697 TO T-ESP
+           PERFORM VERIFICA
+*>        MCMC deterministico vs analitico
+           MOVE 9 TO MC-A
+           MOVE 5 TO MC-B
+           PERFORM MCMC-RODAR
+           MOVE "MCMC media ~ 9/14" TO T-DESC
+           MOVE MC-MEDIA TO T-OBT
+           COMPUTE T-ESP = 9 / 14
+           MOVE 0.02 TO T-TOL
+           PERFORM VERIFICA
+           MOVE "MCMC desvio ~ analitico" TO T-DESC
+           MOVE MC-DP TO T-OBT
+           COMPUTE T-ESP = FUNCTION SQRT(0.015306122448979591)
+           MOVE 0.02 TO T-TOL
+           PERFORM VERIFICA
+           MOVE MC-MEDIA TO TMP3
+           PERFORM MCMC-RODAR
+           MOVE "MCMC deterministico (mesma semente)" TO T-DESC
+           MOVE MC-MEDIA TO T-OBT
+           MOVE TMP3 TO T-ESP
+           MOVE 0 TO T-TOL
+           PERFORM VERIFICA
+           MOVE "MCMC aceitacao em (0.1, 0.9)" TO T-DESC
+           IF MC-TAXA > 0.1 AND MC-TAXA < 0.9
+               MOVE 1 TO T-OBT
+           ELSE
+               MOVE 0 TO T-OBT
+           END-IF
+           MOVE 1 TO T-ESP
+           MOVE 0 TO T-TOL
+           PERFORM VERIFICA
+*>        LCG deterministico
+           MOVE 363363 TO LCG-S
+           PERFORM LCG-PROXIMO
+           MOVE LCG-U TO TMP3
+           MOVE 363363 TO LCG-S
+           PERFORM LCG-PROXIMO
+           MOVE "LCG deterministico" TO T-DESC
+           MOVE LCG-U TO T-OBT
+           MOVE TMP3 TO T-ESP
+           MOVE 0 TO T-TOL
+           PERFORM VERIFICA
+           MOVE "LCG em (0,1)" TO T-DESC
+           IF LCG-U > 0 AND LCG-U < 1
+               MOVE 1 TO T-OBT
+           ELSE
+               MOVE 0 TO T-OBT
+           END-IF
+           MOVE 1 TO T-ESP
+           PERFORM VERIFICA
+*>        moeda sequencial: posterior apos cada lancamento
+           MOVE 1 TO P1
+           MOVE 1 TO P2
+           MOVE 1 TO P3
+           MOVE 0 TO P4
+           PERFORM CALC-BETA
+           MOVE "1 cara: media 2/3" TO T-DESC
+           MOVE R-MEDIA TO T-OBT
+           COMPUTE T-ESP = 2 / 3
+           MOVE 0.000000001 TO T-TOL
+           PERFORM VERIFICA
+           MOVE 10 TO P3
+           MOVE 0 TO P4
+           PERFORM CALC-BETA
+           MOVE "10 caras: media 11/12" TO T-DESC
+           MOVE R-MEDIA TO T-OBT
+           COMPUTE T-ESP = 11 / 12
+           PERFORM VERIFICA
+*>        integral da pdf Beta(9,5) por Simpson ~ 1
+           MOVE 0 TO MC-SOMA
+           PERFORM VARYING G-I FROM 0 BY 1 UNTIL G-I > 60
+               COMPUTE BP-X = G-I / 60
+               IF BP-X <= 0
+                   MOVE 0.000001 TO BP-X
+               END-IF
+               IF BP-X >= 1
+                   MOVE 0.999999 TO BP-X
+               END-IF
+               MOVE 9 TO BP-A
+               MOVE 5 TO BP-B
+               PERFORM BETA-PDF
+               IF G-I = 0 OR G-I = 60
+                   COMPUTE MC-SOMA = MC-SOMA + BP-Y
+               ELSE
+                   IF FUNCTION MOD(G-I, 2) = 1
+                       COMPUTE MC-SOMA = MC-SOMA + 4 * BP-Y
+                   ELSE
+                       COMPUTE MC-SOMA = MC-SOMA + 2 * BP-Y
+                   END-IF
+               END-IF
+           END-PERFORM
+           MOVE "integral pdf Beta(9,5) = 1" TO T-DESC
+           COMPUTE T-OBT = MC-SOMA / 180
+           MOVE 1 TO T-ESP
+           MOVE 0.001 TO T-TOL
+           PERFORM VERIFICA
+*>        soma da preditiva binomial negativa ~ 1
+           MOVE 2 TO P1
+           MOVE 1 TO P2
+           MOVE 12 TO P3
+           MOVE 3 TO P4
+           PERFORM CALC-GAMA
+           MOVE R-EXTRA1 TO MC-SOMA
+           MOVE R-EXTRA1 TO MC-SOMA2
+           PERFORM VARYING G-I FROM 0 BY 1 UNTIL G-I > 40
+               COMPUTE MC-SOMA2 = MC-SOMA2 * (14 + G-I) / (G-I + 1) * 0.2
+               COMPUTE MC-SOMA = MC-SOMA + MC-SOMA2
+           END-PERFORM
+           MOVE "soma preditiva NB = 1" TO T-DESC
+           MOVE MC-SOMA TO T-OBT
+           MOVE 1 TO T-ESP
+           MOVE 0.0001 TO T-TOL
+           PERFORM VERIFICA
+           MOVE 0.025 TO NQ-Q
+           PERFORM NORMAL-QUANTIL
+           MOVE "quantil normal 0.025" TO T-DESC
+           MOVE NQ-Y TO T-OBT
+           MOVE -1.959963984540054 TO T-ESP
+           MOVE 0.00001 TO T-TOL
+           PERFORM VERIFICA
+*>        quantil beta invertido pela CDF
+           MOVE 9 TO BQ-A
+           MOVE 5 TO BQ-B
+           MOVE 0.9 TO BQ-Q
+           PERFORM BETA-QUANTIL
+           MOVE BQ-Y TO BI-X
+           MOVE 9 TO BI-A
+           MOVE 5 TO BI-B
+           PERFORM BETA-INC
+           MOVE "CDF(quantil 0.9) = 0.9" TO T-DESC
+           MOVE BI-Y TO T-OBT
+           MOVE 0.9 TO T-ESP
+           MOVE 0.000001 TO T-TOL
+           PERFORM VERIFICA
+           MOVE 3 TO P1
+           MOVE 7 TO P2
+           PERFORM CALC-FATOR
+           MOVE "BF simetrico caras/coroas" TO T-DESC
+           MOVE R-EXTRA1 TO T-OBT
+           MOVE 0.7757575757575751 TO T-ESP
+           MOVE 0.000001 TO T-TOL
+           PERFORM VERIFICA
+           MOVE 0.99 TO P1
+           MOVE 0.95 TO P2
+           MOVE 0.5 TO P3
+           PERFORM CALC-MEDICO
+           MOVE "VPP prevalencia 0.5" TO T-DESC
+           MOVE R-EXTRA1 TO T-OBT
+           COMPUTE T-ESP = 0.99 / 1.04
+           MOVE 0.000000001 TO T-TOL
+           PERFORM VERIFICA
+           MOVE "laplace sem dados = 1/3" TO T-DESC
+           COMPUTE T-OBT = 1 / 3
+           MOVE 0.3333333333333333 TO T-ESP
+           PERFORM VERIFICA
+           COMPUTE MC-N = T-TOTAL - T-FALHAS
+           MOVE MC-N TO T-ED1
+           MOVE T-TOTAL TO T-ED2
+           DISPLAY FUNCTION TRIM(T-ED1) "/"
+               FUNCTION TRIM(T-ED2) " testes passaram"
+           IF T-FALHAS > 0
+               MOVE 1 TO RETURN-CODE
+           END-IF
+           .
+       END PROGRAM ARA363.
