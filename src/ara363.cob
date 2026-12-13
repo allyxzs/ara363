@@ -140,7 +140,7 @@
        01 T-FALHAS        PIC 9(9) COMP VALUE 0.
        01 T-DESC          PIC X(60) VALUE SPACES.
        01 T-OBT           COMP-2 VALUE 0.
-       01 T-ESP           COMP-2 VALUE 0.
+       01 T-ESP          COMP-2 VALUE 0.
        01 T-TOL           COMP-2 VALUE 0.
        01 T-ED1           PIC ZZ9.
        01 T-ED2           PIC ZZ9.
