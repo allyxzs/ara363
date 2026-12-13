@@ -1048,3 +1048,353 @@
            PERFORM FMT6
            MOVE F-OUT TO S4
            STRING '{"media_posterior":' FUNCTION TRIM(S1)
+               ',"desvio_posterior":' FUNCTION TRIM(S2)
+               ',"ic95_inferior":' FUNCTION TRIM(S3)
+               ',"ic95_superior":' FUNCTION TRIM(S4) '}'
+               INTO WS-LINHA
+           DISPLAY FUNCTION TRIM(WS-LINHA)
+           .
+
+*>    ===== demo deterministica =====
+       DEMO.
+           DISPLAY "ARA 363 — Estatística bayesiana em COBOL"
+           DISPLAY '"Crenças que aprendem."'
+           DISPLAY " "
+           DISPLAY "== Teorema de Bayes: teste médico =="
+           MOVE 0.99 TO P1
+           MOVE 0.95 TO P2
+           MOVE 0.01 TO P3
+           PERFORM CALC-MEDICO
+           MOVE R-EXTRA1 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S1
+           MOVE R-EXTRA2 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S2
+           DISPLAY "  sensibilidade 0.99, especificidade 0.95, "
+               "prevalência 0.01"
+           DISPLAY "  P(doente | positivo) = " FUNCTION TRIM(S1)
+               "  (só 1 em 6!)"
+           DISPLAY "  P(saudável | negativo) = "
+               FUNCTION TRIM(S2)
+           DISPLAY " "
+           DISPLAY "== Monty Hall bayesiano =="
+           DISPLAY "  ficar = 0.333333   trocar = 0.666667"
+           DISPLAY " "
+           DISPLAY "== Beta-Binomial: moeda =="
+           MOVE 2 TO P1
+           MOVE 2 TO P2
+           MOVE 7 TO P3
+           MOVE 3 TO P4
+           PERFORM CALC-BETA
+           MOVE R-MEDIA TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S1
+           MOVE R-Q025 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S2
+           MOVE R-Q975 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S3
+           DISPLAY "  prior Beta(2,2), 7 caras e 3 coroas"
+           DISPLAY "  posterior Beta(9,5): média "
+               FUNCTION TRIM(S1)
+           DISPLAY "  IC 95% = [" FUNCTION TRIM(S2) ", "
+               FUNCTION TRIM(S3) "]"
+           DISPLAY " "
+           DISPLAY "== Normal-Normal: alturas =="
+           MOVE 170 TO P1
+           MOVE 10 TO P2
+           MOVE 5 TO P3
+           MOVE 25 TO P4
+           MOVE 176 TO P5
+           PERFORM CALC-NORMAL
+           MOVE R-MEDIA TO F-VAL
+           PERFORM FMT4
+           MOVE F-OUT TO S1
+           MOVE R-DP TO F-VAL
+           PERFORM FMT4
+           MOVE F-OUT TO S2
+           DISPLAY "  prior N(170, 10²), n=25, média amostral 176"
+           DISPLAY "  posterior N(" FUNCTION TRIM(S1) ", "
+               FUNCTION TRIM(S2) "²)"
+           DISPLAY " "
+           DISPLAY "== Gama-Poisson: chegadas =="
+           MOVE 2 TO P1
+           MOVE 1 TO P2
+           MOVE 12 TO P3
+           MOVE 3 TO P4
+           PERFORM CALC-GAMA
+           MOVE R-MEDIA TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S1
+           MOVE R-EXTRA1 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S2
+           DISPLAY "  prior Gama(2, taxa 1), 12 eventos em 3 "
+               "períodos"
+           DISPLAY "  posterior Gama(14, taxa 4): média "
+               FUNCTION TRIM(S1)
+           DISPLAY "  preditiva P(Y=0) = " FUNCTION TRIM(S2)
+           DISPLAY " "
+           DISPLAY "== Dirichlet-Multinomial =="
+           DISPLAY "  prior (1,1,1), contagens (10,5,5)"
+           DISPLAY "  preditiva = (0.478261, 0.260870, 0.260870)"
+           DISPLAY " "
+           DISPLAY "== Fator de Bayes: moeda =="
+           MOVE 7 TO P1
+           MOVE 3 TO P2
+           PERFORM CALC-FATOR
+           MOVE R-EXTRA1 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S1
+           MOVE 9 TO P1
+           MOVE 1 TO P2
+           PERFORM CALC-FATOR
+           MOVE R-EXTRA1 TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S2
+           DISPLAY "  7 caras/3 coroas: BF10 = " FUNCTION TRIM(S1)
+               "  (evidência fraca p/ viés)"
+           DISPLAY "  9 caras/1 coroa:  BF10 = " FUNCTION TRIM(S2)
+           DISPLAY " "
+           DISPLAY "== MCMC Metropolis-Hastings =="
+           MOVE 9 TO MC-A
+           MOVE 5 TO MC-B
+           PERFORM MCMC-RODAR
+           MOVE MC-MEDIA TO F-VAL
+           PERFORM FMT6
+           MOVE F-OUT TO S1
+           MOVE MC-TAXA TO F-VAL
+           PERFORM FMT4
+           MOVE F-OUT TO S2
+           DISPLAY "  Beta(9,5), 6000 iterações, semente fixa"
+           DISPLAY "  média amostral " FUNCTION TRIM(S1)
+               "  (analítica 0.642857), aceitação "
+               FUNCTION TRIM(S2)
+           .
+
+*>    ===== grafico.svg: prior x verossimilhanca x posterior =====
+*>    pasta manila com aba, clipe, carimbo azul ARQUIVADO
+       GRAFICO.
+           DISPLAY '<svg xmlns="http://www.w3.org/2000/svg" '
+               'width="760" height="420" viewBox="0 0 760 420">'
+           DISPLAY '  <rect width="760" height="420" '
+               'fill="#e8dcc0"/>'
+*>        aba da pasta
+           DISPLAY '  <path d="M24 58 L24 34 Q24 24 36 24 '
+               'L240 24 Q252 24 258 36 L268 58 Z" fill="#dcc79b" '
+               'stroke="#8a6d3b" stroke-width="2"/>'
+           DISPLAY '  <text x="46" y="46" fill="#5b4322" '
+               'font-family="Courier New, monospace" font-size="15" '
+               'font-weight="bold">ARA 363 · BAYES</text>'
+           DISPLAY '  <rect x="24" y="58" width="712" height="338" '
+               'fill="#f3ead2" stroke="#8a6d3b" stroke-width="2"/>'
+*>        campos pontilhados do formulario
+           DISPLAY '  <line x1="60" y1="96" x2="700" y2="96" '
+               'stroke="#b39b63" stroke-width="1" '
+               'stroke-dasharray="2 4"/>'
+           DISPLAY '  <text x="60" y="90" fill="#27436e" '
+               'font-family="Courier New, monospace" '
+               'font-size="14">prior Beta(2,2) · dados 7 caras, '
+               '3 coroas · posterior Beta(9,5)</text>'
+*>        eixos
+           DISPLAY '  <line x1="90" y1="350" x2="670" y2="350" '
+               'stroke="#5b4322" stroke-width="2"/>'
+           DISPLAY '  <line x1="90" y1="350" x2="90" y2="120" '
+               'stroke="#5b4322" stroke-width="2"/>'
+           DISPLAY '  <text x="84" y="372" fill="#5b4322" '
+               'font-family="Courier New, monospace" '
+               'font-size="13">0</text>'
+           DISPLAY '  <text x="368" y="372" fill="#5b4322" '
+               'font-family="Courier New, monospace" '
+               'font-size="13">0,5</text>'
+           DISPLAY '  <text x="656" y="372" fill="#5b4322" '
+               'font-family="Courier New, monospace" '
+               'font-size="13">1</text>'
+           DISPLAY '  <text x="380" y="392" fill="#5b4322" '
+               'font-family="Courier New, monospace" font-size="13" '
+               'text-anchor="middle">viés da moeda (teta)</text>'
+*>        curvas: prior, verossimilhanca escalada, posterior
+           MOVE 2 TO G-A
+           MOVE 2 TO G-B
+           MOVE 75 TO G-ESCALA
+           MOVE "#8a6d3b" TO G-COR
+           PERFORM CURVA-BETA
+           MOVE 8 TO G-A
+           MOVE 4 TO G-B
+           MOVE 75 TO G-ESCALA
+           MOVE "#7a7a7a" TO G-COR
+           PERFORM CURVA-BETA
+           MOVE 9 TO G-A
+           MOVE 5 TO G-B
+           MOVE 75 TO G-ESCALA
+           MOVE "#27436e" TO G-COR
+           PERFORM CURVA-BETA
+*>        legenda datilografada
+           DISPLAY '  <line x1="470" y1="128" x2="510" y2="128" '
+               'stroke="#8a6d3b" stroke-width="3"/>'
+           DISPLAY '  <text x="518" y="133" fill="#5b4322" '
+               'font-family="Courier New, monospace" '
+               'font-size="14">prior</text>'
+           DISPLAY '  <line x1="470" y1="152" x2="510" y2="152" '
+               'stroke="#7a7a7a" stroke-width="3"/>'
+           DISPLAY '  <text x="518" y="157" fill="#5b4322" '
+               'font-family="Courier New, monospace" '
+               'font-size="14">verossimilhança</text>'
+           DISPLAY '  <line x1="470" y1="176" x2="510" y2="176" '
+               'stroke="#27436e" stroke-width="3"/>'
+           DISPLAY '  <text x="518" y="181" fill="#27436e" '
+               'font-family="Courier New, monospace" '
+               'font-size="14">posterior</text>'
+*>        clipe de papel
+           DISPLAY '  <path d="M676 44 L676 108 Q676 126 692 126 '
+               'Q708 126 708 108 L708 58 Q708 46 696 46 '
+               'Q684 46 684 58 L684 104" fill="none" '
+               'stroke="#6e6e6e" stroke-width="4"/>'
+*>        carimbo azul
+           DISPLAY '  <g transform="rotate(-9 620 330)">'
+           DISPLAY '  <rect x="540" y="308" width="170" '
+               'height="42" fill="none" stroke="#27436e" '
+               'stroke-width="3"/>'
+           DISPLAY '  <text x="625" y="336" fill="#27436e" '
+               'font-family="Courier New, monospace" font-size="19" '
+               'font-weight="bold" text-anchor="middle">'
+               'ARQUIVADO</text>'
+           DISPLAY '  </g>'
+           DISPLAY '  <text x="60" y="392" fill="#5b4322" '
+               'font-family="Courier New, monospace" '
+               'font-size="13">ARA 363 — Crenças que aprendem'
+               '</text>'
+           DISPLAY '</svg>'
+           .
+
+       CURVA-BETA.
+           MOVE SPACES TO G-PONTOS
+           PERFORM VARYING G-I FROM 0 BY 1 UNTIL G-I > 60
+               COMPUTE G-TETA = 0.005 + G-I * 0.0165
+               MOVE G-A TO BP-A
+               MOVE G-B TO BP-B
+               MOVE G-TETA TO BP-X
+               PERFORM BETA-PDF
+               MOVE BP-Y TO G-PDF
+               COMPUTE G-X = 90 + G-TETA * 580
+               COMPUTE G-Y = 350 - G-PDF * G-ESCALA
+               IF G-Y < 112
+                   MOVE 112 TO G-Y
+               END-IF
+               MOVE G-X TO F-VAL
+               PERFORM FMT1
+               MOVE F-OUT TO S1
+               MOVE G-Y TO F-VAL
+               PERFORM FMT1
+               MOVE F-OUT TO S2
+               STRING FUNCTION TRIM(G-PONTOS) " "
+                   FUNCTION TRIM(S1) "," FUNCTION TRIM(S2)
+                   INTO G-PONTOS
+           END-PERFORM
+           STRING '  <polyline fill="none" stroke="'
+               FUNCTION TRIM(G-COR)
+               '" stroke-width="3" points="'
+               FUNCTION TRIM(G-PONTOS) '"/>'
+               INTO WS-LINHA
+           DISPLAY FUNCTION TRIM(WS-LINHA)
+           .
+
+*>    ===== pagina: pasta de escritorio anos 60 =====
+       PAGINA.
+           DISPLAY "<!DOCTYPE html>"
+           DISPLAY '<html lang="pt-BR"><head>'
+               '<meta charset="utf-8">'
+           DISPLAY "<title>ARA 363 — Estatística bayesiana"
+               "</title>"
+           DISPLAY "<style>"
+           DISPLAY "body{background:#d8c9a3;color:#33302a;"
+               "font-family:Georgia,serif;margin:0;"
+               "padding:30px 16px}"
+           DISPLAY ".pasta{max-width:820px;margin:0 auto;"
+               "position:relative}"
+           DISPLAY ".aba{display:inline-block;background:#dcc79b;"
+               "border:2px solid #8a6d3b;border-bottom:none;"
+               "padding:8px 26px 10px 18px;"
+               "font-family:'Courier New',monospace;"
+               "font-weight:bold;letter-spacing:1px;color:#5b4322}"
+           DISPLAY ".folha{background:#f3ead2;"
+               "border:2px solid #8a6d3b;padding:26px 36px 34px;"
+               "box-shadow:5px 5px 0 #b39b63}"
+           DISPLAY "h1{font-size:31px;margin:4px 0 2px;color:#27436e}"
+           DISPLAY ".slogan{font-style:italic;font-size:18px;"
+               "margin:0 0 14px}"
+           DISPLAY "p{line-height:1.55;font-size:16px}"
+           DISPLAY "h2{font-size:20px;color:#5b4322;"
+               "border-bottom:1px dotted #8a6d3b;"
+               "padding-bottom:4px;margin-top:28px}"
+           DISPLAY "table{border-collapse:collapse;width:100%;"
+               "font-family:'Courier New',monospace;font-size:14px}"
+           DISPLAY "td,th{border-bottom:1px dotted #b39b63;"
+               "padding:7px 8px;text-align:left}"
+           DISPLAY "label{font-family:'Courier New',monospace;"
+               "font-size:14px;display:block;margin:14px 0 3px;"
+               "color:#5b4322}"
+           DISPLAY "input{font-family:'Courier New',monospace;"
+               "font-size:15px;background:transparent;border:none;"
+               "border-bottom:2px dotted #27436e;padding:5px 4px;"
+               "color:#27436e;width:150px}"
+           DISPLAY "button{font-family:'Courier New',monospace;"
+               "font-size:15px;font-weight:bold;background:#27436e;"
+               "color:#f3ead2;border:2px solid #27436e;"
+               "padding:9px 20px;margin-top:20px;cursor:pointer}"
+           DISPLAY "button:active{background:#5b4322}"
+           DISPLAY "#resultado{font-family:'Courier New',monospace;"
+               "font-size:14px;line-height:1.65;background:#fdf8ea;"
+               "border:1px solid #b39b63;padding:16px 18px;"
+               "white-space:pre-wrap;min-height:66px;"
+               "margin-top:20px;color:#27436e}"
+           DISPLAY ".carimbo{display:inline-block;"
+               "border:3px solid #27436e;color:#27436e;"
+               "font-family:'Courier New',monospace;"
+               "font-weight:bold;font-size:18px;padding:6px 16px;"
+               "transform:rotate(-8deg);margin:20px 0 2px;"
+               "letter-spacing:2px}"
+           DISPLAY ".clipe{position:absolute;right:34px;top:-14px;"
+               "width:26px;height:74px;border:4px solid #6e6e6e;"
+               "border-radius:14px;background:transparent}"
+           DISPLAY ".rodape{font-family:'Courier New',monospace;"
+               "font-size:13px;border-top:1px dotted #b39b63;"
+               "margin-top:28px;padding-top:12px;color:#5b4322}"
+           DISPLAY "img{max-width:100%;border:1px solid #b39b63}"
+           DISPLAY ".grade{display:flex;gap:26px;flex-wrap:wrap}"
+           DISPLAY "</style></head><body>"
+           DISPLAY '<div class="pasta"><div class="clipe"></div>'
+           DISPLAY '<div class="aba">ARA 363 · BAYES · allyxzs'
+               "</div>"
+           DISPLAY '<div class="folha">'
+           DISPLAY "<h1>Estatística bayesiana</h1>"
+           DISPLAY '<p class="slogan">"Crenças que aprendem."'
+               "</p>"
+           DISPLAY "<p>Antes dos dados, uma crença (o prior). "
+               "Depois dos dados, a crença revisada (o "
+               "posterior) — proporcional a prior vezes "
+               "verossimilhança. Nesta pasta ficam os casos "
+               "clássicos: o teste médico que engana, a moeda "
+               "que aprende, o Monty Hall e o fator de Bayes, "
+               "todos calculados em COBOL com funções especiais "
+               "próprias.</p>"
+           DISPLAY '<img src="/api/grafico.svg" alt="prior, '
+               'verossimilhança e posterior da moeda">'
+           DISPLAY "<h2>Conteúdo da pasta</h2>"
+           DISPLAY "<table><tr><th>caso</th><th>resultado</th>"
+               "<th>como</th></tr>"
+           DISPLAY "<tr><td>teste médico</td><td>VPP = "
+               "0,166667</td><td>Bayes discreto</td></tr>"
+           DISPLAY "<tr><td>Monty Hall</td><td>trocar = 2/3</td>"
+               "<td>Bayes discreto</td></tr>"
+           DISPLAY "<tr><td>moeda 7/3</td><td>Beta(9,5), média "
+               "0,642857</td><td>Beta-Binomial</td></tr>"
+           DISPLAY "<tr><td>alturas</td><td>N(175,9406; "
+               "0,9950²)</td><td>Normal-Normal</td></tr>"
+           DISPLAY "<tr><td>chegadas</td><td>Gama(14,4), média "
+               "3,5</td><td>Gama-Poisson</td></tr>"
+           DISPLAY "<tr><td>3 categorias</td><td>preditiva "
+               "(0,478; 0,261; 0,261)</td>"
+               "<td>Dirichlet-Multinomial</td></tr>"
