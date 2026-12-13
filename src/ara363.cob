@@ -1398,3 +1398,353 @@
            DISPLAY "<tr><td>3 categorias</td><td>preditiva "
                "(0,478; 0,261; 0,261)</td>"
                "<td>Dirichlet-Multinomial</td></tr>"
+           DISPLAY "<tr><td>moeda 9/1</td><td>BF10 = 9,309</td>"
+               "<td>fator de Bayes</td></tr>"
+           DISPLAY "<tr><td>posterior sem forma fechada</td>"
+               "<td>média MCMC ≈ analítica</td>"
+               "<td>Metropolis-Hastings</td></tr>"
+           DISPLAY "</table>"
+           DISPLAY "<h2>Formulário de consulta</h2>"
+           DISPLAY "<p>Preencha os campos pontilhados. A "
+               "resposta vem da API local, calculada na hora "
+               "pelo núcleo COBOL.</p>"
+           DISPLAY '<form id="f-beta">'
+           DISPLAY "<strong>Beta-Binomial (moeda)</strong>"
+           DISPLAY '<div class="grade">'
+           DISPLAY '<div><label for="a">prior a</label>'
+               '<input id="a" type="number" step="any" '
+               'value="2"></div>'
+           DISPLAY '<div><label for="b">prior b</label>'
+               '<input id="b" type="number" step="any" '
+               'value="2"></div>'
+           DISPLAY '<div><label for="s">sucessos</label>'
+               '<input id="s" type="number" step="1" '
+               'value="7"></div>'
+           DISPLAY '<div><label for="f">falhas</label>'
+               '<input id="f" type="number" step="1" '
+               'value="3"></div>'
+           DISPLAY "</div>"
+           DISPLAY '<button type="submit">Arquivar consulta'
+               "</button>"
+           DISPLAY "</form>"
+           DISPLAY '<form id="f-medico">'
+           DISPLAY "<strong>Teste médico</strong>"
+           DISPLAY '<div class="grade">'
+           DISPLAY '<div><label for="sens">sensibilidade'
+               '</label><input id="sens" type="number" '
+               'step="any" value="0.99"></div>'
+           DISPLAY '<div><label for="espec">especificidade'
+               '</label><input id="espec" type="number" '
+               'step="any" value="0.95"></div>'
+           DISPLAY '<div><label for="prev">prevalência'
+               '</label><input id="prev" type="number" '
+               'step="any" value="0.01"></div>'
+           DISPLAY "</div>"
+           DISPLAY '<button type="submit">Arquivar consulta'
+               "</button>"
+           DISPLAY "</form>"
+           DISPLAY '<form id="f-fator">'
+           DISPLAY "<strong>Fator de Bayes (moeda)</strong>"
+           DISPLAY '<div class="grade">'
+           DISPLAY '<div><label for="caras">caras</label>'
+               '<input id="caras" type="number" step="1" '
+               'value="9"></div>'
+           DISPLAY '<div><label for="coroas">coroas</label>'
+               '<input id="coroas" type="number" step="1" '
+               'value="1"></div>'
+           DISPLAY "</div>"
+           DISPLAY '<button type="submit">Arquivar consulta'
+               "</button>"
+           DISPLAY "</form>"
+           DISPLAY '<div id="resultado">O resultado da '
+               'consulta é arquivado aqui, datilografado.</div>'
+           DISPLAY '<div class="carimbo">ARQUIVADO</div>'
+           DISPLAY '<div class="rodape">ARA 363 · GnuCOBOL · '
+               'servidor local em 127.0.0.1:3630 · API: '
+               '/api/beta?a=2&amp;b=2&amp;s=7&amp;f=3 · '
+               '/api/medico?sens=0.99&amp;espec=0.95'
+               '&amp;prev=0.01 · /api/fator?caras=9'
+               '&amp;coroas=1 · /api/grafico.svg</div>'
+           DISPLAY "</div></div>"
+           DISPLAY "<script>"
+           DISPLAY "var resultado=document.getElementById"
+               "('resultado');"
+           DISPLAY "function consultar(url){resultado.textContent"
+               "='consultando a pasta...';fetch(url)"
+               ".then(function(r){return r.json();})"
+               ".then(function(j){var linhas=[];"
+               "for(var k in j){linhas.push(k+': '+j[k]);}"
+               "resultado.textContent=linhas.join('\\n');})"
+               ".catch(function(e){resultado.textContent="
+               "'erro na consulta: '+e;});}"
+           DISPLAY "document.getElementById('f-beta')"
+               ".addEventListener('submit',function(ev){"
+               "ev.preventDefault();consultar('/api/beta?a='"
+               "+document.getElementById('a').value+'&b='"
+               "+document.getElementById('b').value+'&s='"
+               "+document.getElementById('s').value+'&f='"
+               "+document.getElementById('f').value);});"
+           DISPLAY "document.getElementById('f-medico')"
+               ".addEventListener('submit',function(ev){"
+               "ev.preventDefault();consultar('/api/medico?sens='"
+               "+document.getElementById('sens').value+'&espec='"
+               "+document.getElementById('espec').value+'&prev='"
+               "+document.getElementById('prev').value);});"
+           DISPLAY "document.getElementById('f-fator')"
+               ".addEventListener('submit',function(ev){"
+               "ev.preventDefault();consultar('/api/fator?caras='"
+               "+document.getElementById('caras').value"
+               "+'&coroas='"
+               "+document.getElementById('coroas').value);});"
+           DISPLAY "</script></body></html>"
+           .
+
+*>    ===== testes internos (ancoras conferidas fora) =====
+       VERIFICA.
+           ADD 1 TO T-TOTAL
+           COMPUTE TMP1 = T-OBT - T-ESP
+           IF TMP1 < 0
+               COMPUTE TMP1 = -TMP1
+           END-IF
+           IF TMP1 > T-TOL
+               ADD 1 TO T-FALHAS
+               MOVE T-OBT TO F-VAL
+               PERFORM FMT6
+               MOVE F-OUT TO S1
+               MOVE T-ESP TO F-VAL
+               PERFORM FMT6
+               MOVE F-OUT TO S2
+               DISPLAY "FALHOU: " FUNCTION TRIM(T-DESC)
+                   " obtido=" FUNCTION TRIM(S1)
+                   " esperado=" FUNCTION TRIM(S2)
+           END-IF
+           .
+
+       TESTES.
+           MOVE 0 TO T-TOTAL T-FALHAS
+*>        log-gama
+           MOVE 1 TO LG-X
+           PERFORM LOG-GAMA
+           MOVE "lgamma(1)=0" TO T-DESC
+           MOVE LG-Y TO T-OBT
+           MOVE 0 TO T-ESP
+           MOVE 0.000000001 TO T-TOL
+           PERFORM VERIFICA
+           MOVE 0.5 TO LG-X
+           PERFORM LOG-GAMA
+           MOVE "lgamma(1/2)=ln(sqrt(pi))" TO T-DESC
+           MOVE LG-Y TO T-OBT
+           MOVE 0.5723649429247001 TO T-ESP
+           PERFORM VERIFICA
+           MOVE 5 TO LG-X
+           PERFORM LOG-GAMA
+           MOVE "lgamma(5)=ln(24)" TO T-DESC
+           MOVE LG-Y TO T-OBT
+           COMPUTE T-ESP = FUNCTION LOG(24)
+           PERFORM VERIFICA
+           MOVE 10 TO LG-X
+           PERFORM LOG-GAMA
+           MOVE "lgamma(10)=ln(362880)" TO T-DESC
+           MOVE LG-Y TO T-OBT
+           COMPUTE T-ESP = FUNCTION LOG(362880)
+           PERFORM VERIFICA
+           MOVE 0.25 TO LG-X
+           PERFORM LOG-GAMA
+           MOVE LG-Y TO TMP3
+           MOVE 1.25 TO LG-X
+           PERFORM LOG-GAMA
+           MOVE "lgamma(x+1)-lgamma(x)=ln(x)" TO T-DESC
+           COMPUTE T-OBT = LG-Y - TMP3
+           COMPUTE T-ESP = FUNCTION LOG(0.25)
+           PERFORM VERIFICA
+*>        beta incompleta
+           MOVE 2 TO BI-A
+           MOVE 2 TO BI-B
+           MOVE 0.5 TO BI-X
+           PERFORM BETA-INC
+           MOVE "I_0.5(2,2)=0.5" TO T-DESC
+           MOVE BI-Y TO T-OBT
+           MOVE 0.5 TO T-ESP
+           MOVE 0.000000001 TO T-TOL
+           PERFORM VERIFICA
+           MOVE 1 TO BI-A
+           MOVE 2 TO BI-B
+           MOVE 0.25 TO BI-X
+           PERFORM BETA-INC
+           MOVE "I_0.25(1,2)=0.4375" TO T-DESC
+           MOVE BI-Y TO T-OBT
+           MOVE 0.4375 TO T-ESP
+           PERFORM VERIFICA
+           MOVE 9 TO BI-A
+           MOVE 5 TO BI-B
+           MOVE 0.5 TO BI-X
+           PERFORM BETA-INC
+           MOVE "I_0.5(9,5)" TO T-DESC
+           MOVE BI-Y TO T-OBT
+           MOVE 0.1334228515625 TO T-ESP
+           PERFORM VERIFICA
+           MOVE BI-Y TO R-EXTRA1
+           MOVE 5 TO BI-A
+           MOVE 9 TO BI-B
+           MOVE 0.5 TO BI-X
+           PERFORM BETA-INC
+           MOVE "simetria I_x(a,b)+I_1-x(b,a)=1" TO T-DESC
+           COMPUTE T-OBT = R-EXTRA1 + BI-Y
+           MOVE 1 TO T-ESP
+           PERFORM VERIFICA
+           MOVE 3 TO BI-A
+           MOVE 4 TO BI-B
+           MOVE 0 TO BI-X
+           PERFORM BETA-INC
+           MOVE "I_0=0" TO T-DESC
+           MOVE BI-Y TO T-OBT
+           MOVE 0 TO T-ESP
+           PERFORM VERIFICA
+           MOVE 1 TO BI-X
+           PERFORM BETA-INC
+           MOVE "I_1=1" TO T-DESC
+           MOVE BI-Y TO T-OBT
+           MOVE 1 TO T-ESP
+           PERFORM VERIFICA
+*>        gama incompleta
+           MOVE 2 TO GI-A
+           MOVE 1 TO GI-X
+           PERFORM GAMA-INC
+           MOVE "P(2,1)=1-2/e" TO T-DESC
+           MOVE GI-Y TO T-OBT
+           MOVE 0.26424111765711533 TO T-ESP
+           PERFORM VERIFICA
+           MOVE 1 TO GI-A
+           MOVE 1 TO GI-X
+           PERFORM GAMA-INC
+           MOVE "P(1,1)=1-1/e" TO T-DESC
+           MOVE GI-Y TO T-OBT
+           COMPUTE T-ESP = 1 - FUNCTION EXP(-1)
+           PERFORM VERIFICA
+           MOVE 5 TO GI-A
+           MOVE 0 TO GI-X
+           PERFORM GAMA-INC
+           MOVE "P(a,0)=0" TO T-DESC
+           MOVE GI-Y TO T-OBT
+           MOVE 0 TO T-ESP
+           PERFORM VERIFICA
+           MOVE 3 TO GI-A
+           MOVE 10 TO GI-X
+           PERFORM GAMA-INC
+           MOVE "P(3,10) perto de 1" TO T-DESC
+           MOVE GI-Y TO T-OBT
+           MOVE 0.9972306042844884 TO T-ESP
+           MOVE 0.000001 TO T-TOL
+           PERFORM VERIFICA
+*>        normal cdf/quantil
+           MOVE 0 TO NC-Z
+           PERFORM NORMAL-CDF
+           MOVE "Phi(0)=0.5" TO T-DESC
+           MOVE NC-Y TO T-OBT
+           MOVE 0.5 TO T-ESP
+           MOVE 0.000000001 TO T-TOL
+           PERFORM VERIFICA
+           MOVE 1.96 TO NC-Z
+           PERFORM NORMAL-CDF
+           MOVE "Phi(1.96)" TO T-DESC
+           MOVE NC-Y TO T-OBT
+           MOVE 0.9750021048517795 TO T-ESP
+           PERFORM VERIFICA
+           MOVE -1 TO NC-Z
+           PERFORM NORMAL-CDF
+           MOVE "Phi(-1)" TO T-DESC
+           MOVE NC-Y TO T-OBT
+           MOVE 0.15865525393145707 TO T-ESP
+           PERFORM VERIFICA
+           MOVE 0.975 TO NQ-Q
+           PERFORM NORMAL-QUANTIL
+           MOVE "quantil normal 0.975" TO T-DESC
+           MOVE NQ-Y TO T-OBT
+           MOVE 1.959963984540054 TO T-ESP
+           MOVE 0.00001 TO T-TOL
+           PERFORM VERIFICA
+           MOVE 0.5 TO NQ-Q
+           PERFORM NORMAL-QUANTIL
+           MOVE "quantil normal 0.5=0" TO T-DESC
+           MOVE NQ-Y TO T-OBT
+           MOVE 0 TO T-ESP
+           PERFORM VERIFICA
+*>        pdf e quantis beta
+           MOVE 1 TO BP-A
+           MOVE 1 TO BP-B
+           MOVE 0.37 TO BP-X
+           PERFORM BETA-PDF
+           MOVE "pdf Beta(1,1)=1" TO T-DESC
+           MOVE BP-Y TO T-OBT
+           MOVE 1 TO T-ESP
+           MOVE 0.000000001 TO T-TOL
+           PERFORM VERIFICA
+           MOVE 9 TO BP-A
+           MOVE 5 TO BP-B
+           COMPUTE BP-X = 8 / 12
+           PERFORM BETA-PDF
+           MOVE "pdf Beta(9,5) na moda" TO T-DESC
+           MOVE BP-Y TO T-OBT
+           MOVE 3.0997984724550744 TO T-ESP
+           MOVE 0.000001 TO T-TOL
+           PERFORM VERIFICA
+           MOVE 9 TO BQ-A
+           MOVE 5 TO BQ-B
+           MOVE 0.5 TO BQ-Q
+           PERFORM BETA-QUANTIL
+           MOVE "mediana Beta(9,5)" TO T-DESC
+           MOVE BQ-Y TO T-OBT
+           MOVE 0.649836606238505 TO T-ESP
+           MOVE 0.000001 TO T-TOL
+           PERFORM VERIFICA
+           MOVE 0.025 TO BQ-Q
+           PERFORM BETA-QUANTIL
+           MOVE "q025 Beta(9,5)" TO T-DESC
+           MOVE BQ-Y TO T-OBT
+           MOVE 0.385738338249295 TO T-ESP
+           PERFORM VERIFICA
+           MOVE 0.975 TO BQ-Q
+           PERFORM BETA-QUANTIL
+           MOVE "q975 Beta(9,5)" TO T-DESC
+           MOVE BQ-Y TO T-OBT
+           MOVE 0.861420661109839 TO T-ESP
+           PERFORM VERIFICA
+           MOVE 1 TO BQ-A
+           MOVE 1 TO BQ-B
+           MOVE 0.975 TO BQ-Q
+           PERFORM BETA-QUANTIL
+           MOVE "q975 uniforme" TO T-DESC
+           MOVE BQ-Y TO T-OBT
+           MOVE 0.975 TO T-ESP
+           PERFORM VERIFICA
+*>        teste medico e monty
+           MOVE 0.99 TO P1
+           MOVE 0.95 TO P2
+           MOVE 0.01 TO P3
+           PERFORM CALC-MEDICO
+           MOVE "VPP classico = 1/6" TO T-DESC
+           MOVE R-EXTRA1 TO T-OBT
+           COMPUTE T-ESP = 1 / 6
+           MOVE 0.000000001 TO T-TOL
+           PERFORM VERIFICA
+           MOVE "VPN classico" TO T-DESC
+           MOVE R-EXTRA2 TO T-OBT
+           MOVE 0.9998936848819903 TO T-ESP
+           PERFORM VERIFICA
+           MOVE 0 TO P3
+           PERFORM CALC-MEDICO
+           MOVE "prevalencia 0 => VPP 0" TO T-DESC
+           MOVE R-EXTRA1 TO T-OBT
+           MOVE 0 TO T-ESP
+           PERFORM VERIFICA
+           MOVE 1 TO P1
+           MOVE 1 TO P2
+           MOVE 0.01 TO P3
+           PERFORM CALC-MEDICO
+           MOVE "teste perfeito VPP=1" TO T-DESC
+           MOVE R-EXTRA1 TO T-OBT
+           MOVE 1 TO T-ESP
+           PERFORM VERIFICA
+           MOVE "monty trocar+ficar=1" TO T-DESC
+           COMPUTE T-OBT = 2 / 3 + 1 / 3
+           MOVE 1 TO T-ESP
